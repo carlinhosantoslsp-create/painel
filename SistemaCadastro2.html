@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curso para Músicos e Cantores da Liturgia</title>
+  <style>
+    :root {
+      --primary: #1e3a8a; --primary-dark: #172554; --accent: #d97706;
+      --bg-body: #f1f5f9; --bg-card: #ffffff; --bg-subtle: #f8fafc;
+      --text-main: #1e293b; --text-muted: #64748b; --border: #cbd5e1;
+      --badge-bg: #e0e7ff; --success: #16a34a; --whatsapp: #15803d; --danger: #dc2626;
+    }
+    [data-theme="verde"] {
+      --primary: #065f46; --primary-dark: #022c22; --bg-body: #ecfdf5; --bg-subtle: #f0fdf4; --badge-bg: #d1fae5;
+    }
+    [data-theme="roxo"] {
+      --primary: #581c87; --primary-dark: #3b0764; --bg-body: #faf5ff; --bg-subtle: #f3e8ff; --badge-bg: #ede9fe;
+    }
+    [data-theme="escuro"] {
+      --primary: #60a5fa; --primary-dark: #0f172a; --bg-body: #0b1120; --bg-card: #1e293b;
+      --bg-subtle: #0f172a; --text-main: #f1f5f9; --text-muted: #94a3b8; --border: #334155; --badge-bg: #1e3a8a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: var(--bg-body); color: var(--text-main); line-height: 1.5; padding: 14px; }
+    .container { max-width: 1020px; margin: 0 auto; }
+
+    /* CABEÇALHO E GAVETAS LATERAIS */
+    header {
+      position: relative; background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; padding: 20px 50px; border-radius: 10px; text-align: center;
+      margin-bottom: 18px; border-bottom: 4px solid var(--accent);
+    }
+    [data-theme="escuro"] header { background: linear-gradient(135deg, #1e293b, #0f172a); }
+    header h1 { font-size: 1.45rem; margin-bottom: 4px; }
+    header p { color: #e2e8f0; font-size: 0.88rem; }
+
+    .drawer-trigger {
+      position: absolute; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; padding: 0;
+      border-radius: 8px; background: rgba(255,255,255,0.14); color: #fff;
+      border: 1px solid rgba(255,255,255,0.28); font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .trigger-left { left: 12px; }
+    .trigger-right { right: 12px; }
+
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 900; }
+    .drawer-backdrop.open { display: block; }
+    .side-drawer {
+      position: fixed; top: 0; bottom: 0; width: 265px; max-width: 82vw; background: var(--bg-card);
+      color: var(--text-main); z-index: 950; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      transition: transform 0.25s ease; display: flex; flex-direction: column; gap: 10px;
+    }
+    .drawer-left { left: 0; transform: translateX(-105%); border-right: 1px solid var(--border); }
+    .drawer-right { right: 0; transform: translateX(105%); border-left: 1px solid var(--border); }
+    .side-drawer.open { transform: translateX(0); }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .drawer-head h3 { font-size: 1rem; color: var(--primary); }
+    .close-drawer { background: transparent; color: var(--text-muted); font-size: 1.2rem; padding: 4px 8px; }
+    .drawer-group { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-top: 6px; }
+    .drawer-btn {
+      width: 100%; padding: 11px 12px; border-radius: 8px; background: var(--bg-subtle);
+      color: var(--text-main); border: 1px solid var(--border); text-align: left;
+      font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 10px; cursor: pointer;
+    }
+    .drawer-btn.active { background: var(--badge-bg); color: var(--primary); border-color: var(--primary); }
+    .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+
+    /* CARTÕES, FORMULÁRIO E CONTADORES */
+    .card {
+      background: var(--bg-card); border-radius: 10px; padding: 18px;
+      margin-bottom: 18px; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .card-title {
+      font-size: 1.15rem; color: var(--primary); margin-bottom: 14px; padding-bottom: 8px;
+      border-bottom: 2px solid var(--bg-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .field { display: flex; flex-direction: column; }
+    label { font-weight: 600; font-size: 0.88rem; margin-bottom: 5px; }
+    input[type="text"], input[type="tel"], select, textarea {
+      width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 16px; background: var(--bg-card); color: var(--text-main);
+    }
+    textarea { resize: vertical; min-height: 75px; }
+    .roles-box {
+      background: var(--bg-subtle); padding: 12px; border-radius: 8px; border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+    }
+    .check-label { display: flex; align-items: center; gap: 7px; cursor: pointer; font-weight: 500; }
+    .check-label input { width: 19px; height: 19px; accent-color: var(--primary); }
+    #selectInstrumento { display: none; width: auto; min-width: 170px; padding: 8px; }
+
+    .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat-box { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
+    .stat-num { display: block; font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+    .stat-lbl { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
+
+    /* BOTÕES, TABELA E MENU DISCRETO ⋮ */
+    .btn-row { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+    button { padding: 11px 15px; border: none; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    [data-theme="escuro"] .btn-primary { color: #0f172a; }
+    .btn-secondary { background: #64748b; color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-whatsapp { background: var(--whatsapp); color: #fff; }
+
+    .table-wrap { overflow-x: auto; padding-bottom: 85px; }
+    table { width: 100%; border-collapse: collapse; min-width: 500px; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { background: var(--bg-subtle); color: var(--primary); }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 0.76rem;
+      font-weight: 600; background: var(--badge-bg); color: var(--primary); margin: 2px 3px 2px 0;
+    }
+
+    .row-menu-wrap { position: relative; display: inline-block; }
+    .dots-btn {
+      width: 32px; height: 32px; padding: 0; border-radius: 8px; background: var(--bg-subtle);
+      color: var(--text-main); border: 1px solid var(--border); font-size: 1.15rem; font-weight: 700; cursor: pointer;
+    }
+    .row-dropdown {
+      display: none; position: absolute; right: 0; top: 36px; width: 165px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.22); z-index: 400; overflow: hidden;
+    }
+    .row-dropdown.open { display: block; }
+    .row-opt {
+      width: 100%; padding: 9px 12px; background: transparent; color: var(--text-main); border: none;
+      border-radius: 0; text-align: left; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer;
+    }
+    .row-opt:hover { background: var(--bg-subtle); }
+    .row-opt.danger { color: var(--danger); }
+
+    /* MODAIS, CELULAR E IMPRESSÃO */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 1000; padding: 12px; }
+    .modal-box { background: var(--bg-card); color: var(--text-main); padding: 20px; border-radius: 10px; max-width: 620px; width: 100%; max-height: 90vh; overflow-y: auto; }
+    .rep-box { background: var(--bg-subtle); padding: 12px; border-radius: 8px; border-left: 4px solid var(--primary); margin-bottom: 12px; }
+    .rep-box h4 { color: var(--primary); margin-bottom: 5px; }
+
+    @media (max-width: 640px) {
+      header h1 { font-size: 1.2rem; }
+      .grid { grid-template-columns: 1fr; }
+      .roles-box, .btn-row { flex-direction: column; align-items: stretch; }
+      #selectInstrumento, .btn-row button { width: 100%; }
+    }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+      .no-print { display: none !important; }
+      .card, .modal-box { background: #fff !important; color: #000 !important; box-shadow: none !important; border: none !important; padding: 0 !important; }
+      .rep-box, .stat-box { background: #f8fafc !important; color: #000 !important; }
+      .table-wrap { padding-bottom: 0 !important; }
+      table { min-width: 100% !important; }
+      body.print-one .container { display: none !important; }
+      body.print-one .modal { position: static !important; display: block !important; background: none !important; padding: 0 !important; }
+      body.print-one .modal-box { max-width: 100% !important; max-height: none !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- FUNDO ESCURO DAS GAVETAS -->
+  <div id="drawerBackdrop" class="drawer-backdrop no-print" onclick="fecharGavetas()"></div>
+
+  <!-- GAVETA ESQUERDA: FERRAMENTAS E DADOS -->
+  <aside id="gavetaEsquerda" class="side-drawer drawer-left no-print">
+    <div class="drawer-head">
+      <h3>Ferramentas</h3>
+      <button type="button" class="close-drawer" onclick="fecharGavetas()">✕</button>
+    </div>
+
+    <div class="drawer-group">Inscrições</div>
+    <button type="button" class="drawer-btn" onclick="fecharGavetas(); abrirModalWpp();">
+      📲 Colar do WhatsApp
+    </button>
+
+    <div class="drawer-group">Relatórios</div>
+    <button type="button" class="drawer-btn" onclick="fecharGavetas(); imprimirLista();">
+      🖨️ Imprimir Lista Geral
+    </button>
+
+    <div class="drawer-group">Backup dos Dados</div>
+    <button type="button" class="drawer-btn" onclick="fecharGavetas(); exportarBackup();">
+      💾 Exportar Backup
+    </button>
+    <button type="button" class="drawer-btn" onclick="fecharGavetas(); document.getElementById('inputBackup').click();">
+      📂 Importar Backup
+    </button>
+    <input type="file" id="inputBackup" accept=".json" style="display:none;" onchange="importarBackup(event)">
+  </aside>
+
+  <!-- GAVETA DIREITA: TEMAS DO LAYOUT -->
+  <aside id="gavetaDireita" class="side-drawer drawer-right no-print">
+    <div class="drawer-head">
+      <h3>Temas do Layout</h3>
+      <button type="button" class="close-drawer" onclick="fecharGavetas()">✕</button>
+    </div>
+
+    <div class="drawer-group">Paleta de Cores</div>
+    <button type="button" class="drawer-btn active" data-theme-opt="azul" onclick="mudarTema('azul')">
+      <span class="dot" style="background:#1e3a8a;"></span> Azul Litúrgico
+    </button>
+    <button type="button" class="drawer-btn" data-theme-opt="verde" onclick="mudarTema('verde')">
+      <span class="dot" style="background:#065f46;"></span> Verde Esperança
+    </button>
+    <button type="button" class="drawer-btn" data-theme-opt="roxo" onclick="mudarTema('roxo')">
+      <span class="dot" style="background:#581c87;"></span> Roxo Litúrgico
+    </button>
+    <button type="button" class="drawer-btn" data-theme-opt="escuro" onclick="mudarTema('escuro')">
+      <span class="dot" style="background:#0f172a;border:1px solid #60a5fa;"></span> Escuro Noturno
+    </button>
+  </aside>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <div class="container">
+    <header>
+      <button type="button" class="drawer-trigger trigger-left no-print" onclick="abrirGaveta('esquerda')" aria-label="Ferramentas">☰</button>
+      <h1>Curso para Músicos e Cantores da Liturgia</h1>
+      <p>Cadastro de Alunos, Funções Litúrgicas e Acompanhamento Individual</p>
+      <button type="button" class="drawer-trigger trigger-right no-print" onclick="abrirGaveta('direita')" aria-label="Temas">🎨</button>
+    </header>
+
+    <section class="card no-print">
+      <h2 class="card-title"><span id="tituloForm">Novo Cadastro de Aluno</span></h2>
+      <form id="formAluno">
+        <input type="hidden" id="alunoId">
+        <div class="grid">
+          <div class="field">
+            <label for="nome">Nome completo: *</label>
+            <input type="text" id="nome" placeholder="Ex: Maria José da Silva" required>
+          </div>
+          <div class="field">
+            <label for="fone">Fone / WhatsApp: *</label>
+            <input type="tel" id="fone" placeholder="(83) 99999-9999" required>
+          </div>
+          <div class="field">
+            <label for="comunidade">Comunidade: *</label>
+            <input type="text" id="comunidade" placeholder="Ex: Comunidade São José" required>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: 14px;">
+          <label>Atuação na Liturgia:</label>
+          <div class="roles-box">
+            <label class="check-label"><input type="checkbox" id="chkInst"><span>Instrumentista</span></label>
+            <select id="selectInstrumento">
+              <option value="">Escolha o instrumento...</option>
+              <option value="Teclado">Teclado</option>
+              <option value="Violão">Violão</option>
+              <option value="Teclado e Violão">Teclado e Violão</option>
+            </select>
+            <label class="check-label"><input type="checkbox" id="chkCantor"><span>Cantor(a)</span></label>
+            <label class="check-label"><input type="checkbox" id="chkSalmista"><span>Salmista</span></label>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top: 14px;">
+          <div class="field">
+            <label for="desempenho">Desempenho no Curso:</label>
+            <textarea id="desempenho" placeholder="Ex: Boa afinação, ritmo firme..."></textarea>
+          </div>
+          <div class="field">
+            <label for="dificuldades">Dificuldades Observadas:</label>
+            <textarea id="dificuldades" placeholder="Ex: Troca rápida de acordes, respiração..."></textarea>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn-primary" id="btnSalvar">Salvar Cadastro</button>
+          <button type="button" class="btn-secondary" id="btnCancelar" style="display:none;">Cancelar Edição</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>Alunos Cadastrados (<span id="totalAlunos">0</span>)</span>
+        <input type="text" id="campoBusca" class="no-print" placeholder="Buscar nome ou comunidade..." style="max-width:230px;padding:7px 10px;font-size:0.88rem;">
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-box"><span class="stat-num" id="cntInst">0</span><span class="stat-lbl">Instrumentistas</span></div>
+        <div class="stat-box"><span class="stat-num" id="cntCantor">0</span><span class="stat-lbl">Cantores(as)</span></div>
+        <div class="stat-box"><span class="stat-num" id="cntSalmista">0</span><span class="stat-lbl">Salmistas</span></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome Completo</th>
+              <th>Fone</th>
+              <th>Comunidade</th>
+              <th>Funções</th>
+              <th class="no-print" style="width:46px;text-align:right;"></th>
+            </tr>
+          </thead>
+          <tbody id="listaAlunos"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL RELATÓRIO INDIVIDUAL -->
+  <div id="modalRelatorio" class="modal">
+    <div class="modal-box">
+      <div style="text-align:center;border-bottom:2px solid var(--primary);padding-bottom:10px;margin-bottom:14px;">
+        <h2 style="color:var(--primary);font-size:1.25rem;">Curso para Músicos e Cantores da Liturgia</h2>
+        <p style="color:var(--text-muted);font-size:0.88rem;">Relatório Individual de Desempenho</p>
+      </div>
+      <div id="conteudoRelatorio"></div>
+      <div class="btn-row no-print" style="justify-content:flex-end;">
+        <button type="button" class="btn-whatsapp" onclick="enviarWhatsApp()">WhatsApp</button>
+        <button type="button" class="btn-success" onclick="imprimirRelatorio()">Imprimir / PDF</button>
+        <button type="button" class="btn-secondary" onclick="fecharModal()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL COLAR DO WHATSAPP -->
+  <div id="modalWpp" class="modal">
+    <div class="modal-box">
+      <h3 style="color:var(--primary);margin-bottom:8px;">Importar Inscrição do WhatsApp</h3>
+      <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:10px;">Cole abaixo a mensagem que o aluno enviou pelo formulário:</p>
+      <textarea id="textoWpp" placeholder="Cole aqui a mensagem recebida no WhatsApp..." style="min-height:130px;"></textarea>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" class="btn-whatsapp" onclick="processarTextoWpp()">Preencher Formulário</button>
+        <button type="button" class="btn-secondary" onclick="fecharModalWpp()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const STORAGE_KEY = 'curso_liturgia_alunos_v1';
+    const THEME_KEY = 'curso_liturgia_tema_v1';
+    let alunos = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let alunoModal = null;
+
+    const backdrop = document.getElementById('drawerBackdrop');
+    const gavetaEsq = document.getElementById('gavetaEsquerda');
+    const gavetaDir = document.getElementById('gavetaDireita');
+
+    function abrirGaveta(lado) {
+      fecharMenusLinha();
+      fecharGavetas();
+      backdrop.classList.add('open');
+      if (lado === 'esquerda') gavetaEsq.classList.add('open');
+      if (lado === 'direita') gavetaDir.classList.add('open');
+    }
+
+    function fecharGavetas() {
+      backdrop.classList.remove('open');
+      gavetaEsq.classList.remove('open');
+      gavetaDir.classList.remove('open');
+    }
+
+    function mudarTema(tema) {
+      if (tema === 'azul') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', tema);
+      document.querySelectorAll('[data-theme-opt]').forEach(b => {
+        b.classList.toggle('active', b.dataset.themeOpt === tema);
+      });
+      localStorage.setItem(THEME_KEY, tema);
+      fecharGavetas();
+    }
+    mudarTema(localStorage.getItem(THEME_KEY) || 'azul');
+
+    const chkInst = document.getElementById('chkInst');
+    const selInst = document.getElementById('selectInstrumento');
+    function toggleInstrumento() {
+      selInst.style.display = chkInst.checked ? 'inline-block' : 'none';
+      selInst.required = chkInst.checked;
+      if (!chkInst.checked) selInst.value = '';
+    }
+    chkInst.addEventListener('change', toggleInstrumento);
+
+    function esc(t) {
+      const d = document.createElement('div');
+      d.textContent = t || '';
+      return d.innerHTML;
+    }
+    function salvarStorage() { localStorage.setItem(STORAGE_KEY, JSON.stringify(alunos)); }
+
+    document.getElementById('formAluno').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const funcoes = [];
+      if (chkInst.checked && selInst.value) funcoes.push(`Instrumentista (${selInst.value})`);
+      if (document.getElementById('chkCantor').checked) funcoes.push('Cantor(a)');
+      if (document.getElementById('chkSalmista').checked) funcoes.push('Salmista');
+      if (!funcoes.length) return alert('Selecione pelo menos uma função na liturgia.');
+
+      const id = document.getElementById('alunoId').value;
+      const item = {
+        id: id || String(Date.now()),
+        nome: document.getElementById('nome').value.trim(),
+        fone: document.getElementById('fone').value.trim(),
+        comunidade: document.getElementById('comunidade').value.trim(),
+        inst: chkInst.checked,
+        instrumento: chkInst.checked ? selInst.value : '',
+        cantor: document.getElementById('chkCantor').checked,
+        salmista: document.getElementById('chkSalmista').checked,
+        funcoes,
+        desempenho: document.getElementById('desempenho').value.trim(),
+        dificuldades: document.getElementById('dificuldades').value.trim(),
+        data: new Date().toLocaleDateString('pt-BR')
+      };
+
+      if (id) {
+        const idx = alunos.findIndex(a => a.id === id);
+        if (idx !== -1) alunos[idx] = item;
+      } else alunos.push(item);
+
+      salvarStorage();
+      renderizar();
+      limparForm();
+      alert('Cadastro salvo com sucesso!');
+    });
+
+    function limparForm() {
+      document.getElementById('formAluno').reset();
+      document.getElementById('alunoId').value = '';
+      document.getElementById('tituloForm').textContent = 'Novo Cadastro de Aluno';
+      document.getElementById('btnSalvar').textContent = 'Salvar Cadastro';
+      document.getElementById('btnCancelar').style.display = 'none';
+      toggleInstrumento();
+    }
+    document.getElementById('btnCancelar').addEventListener('click', limparForm);
+
+    function fecharMenusLinha() {
+      document.querySelectorAll('.row-dropdown.open').forEach(m => m.classList.remove('open'));
+    }
+    function alternarMenuLinha(id, ev) {
+      ev.stopPropagation();
+      const menu = document.getElementById('menu-' + id);
+      const estavaAberto = menu && menu.classList.contains('open');
+      fecharMenusLinha();
+      if (menu && !estavaAberto) menu.classList.add('open');
+    }
+    document.addEventListener('click', fecharMenusLinha);
+
+    function editarAluno(id) {
+      fecharMenusLinha();
+      const a = alunos.find(x => x.id === id);
+      if (!a) return;
+      document.getElementById('alunoId').value = a.id;
+      document.getElementById('nome').value = a.nome;
+      document.getElementById('fone').value = a.fone;
+      document.getElementById('comunidade').value = a.comunidade;
+      chkInst.checked = Boolean(a.inst);
+      toggleInstrumento();
+      selInst.value = a.instrumento || '';
+      document.getElementById('chkCantor').checked = Boolean(a.cantor);
+      document.getElementById('chkSalmista').checked = Boolean(a.salmista);
+      document.getElementById('desempenho').value = a.desempenho || '';
+      document.getElementById('dificuldades').value = a.dificuldades || '';
+      document.getElementById('tituloForm').textContent = `Editando: ${a.nome}`;
+      document.getElementById('btnSalvar').textContent = 'Atualizar Cadastro';
+      document.getElementById('btnCancelar').style.display = 'inline-block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function excluirAluno(id) {
+      fecharMenusLinha();
+      const a = alunos.find(x => x.id === id);
+      if (a && confirm(`Excluir "${a.nome}"?`)) {
+        alunos = alunos.filter(x => x.id !== id);
+        salvarStorage();
+        renderizar();
+      }
+    }
+
+    function renderizar() {
+      const termo = document.getElementById('campoBusca').value.trim().toLowerCase();
+      const lista = alunos.filter(a => a.nome.toLowerCase().includes(termo) || a.comunidade.toLowerCase().includes(termo));
+
+      document.getElementById('totalAlunos').textContent = alunos.length;
+      document.getElementById('cntInst').textContent = alunos.filter(a => a.inst).length;
+      document.getElementById('cntCantor').textContent = alunos.filter(a => a.cantor).length;
+      document.getElementById('cntSalmista').textContent = alunos.filter(a => a.salmista).length;
+
+      const tbody = document.getElementById('listaAlunos');
+      if (!lista.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:16px;">Nenhum aluno encontrado.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = lista.map(a => `
+        <tr>
+          <td><strong>${esc(a.nome)}</strong></td>
+          <td>${esc(a.fone)}</td>
+          <td>${esc(a.comunidade)}</td>
+          <td>${(a.funcoes || []).map(f => `<span class="badge">${esc(f)}</span>`).join('')}</td>
+          <td class="no-print" style="text-align:right;">
+            <div class="row-menu-wrap">
+              <button type="button" class="dots-btn" onclick="alternarMenuLinha('${a.id}', event)" aria-label="Ações">⋮</button>
+              <div id="menu-${a.id}" class="row-dropdown">
+                <button type="button" class="row-opt" onclick="abrirRelatorio('${a.id}')">📄 Ver Relatório</button>
+                <button type="button" class="row-opt" onclick="editarAluno('${a.id}')">✏️ Editar</button>
+                <button type="button" class="row-opt danger" onclick="excluirAluno('${a.id}')">🗑️ Excluir</button>
+              </div>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('campoBusca').addEventListener('input', renderizar);
+    /* =========================================
+       BLOCO JS 5: IMPORTAR MENSAGEM DO WHATSAPP
+       ========================================= */
+    function abrirModalWpp() {
+      document.getElementById('textoWpp').value = '';
+      document.getElementById('modalWpp').style.display = 'flex';
+    }
+
+    function fecharModalWpp() {
+      document.getElementById('modalWpp').style.display = 'none';
+    }
+
+    function processarTextoWpp() {
+      const txt = document.getElementById('textoWpp').value;
+      if (!txt.trim()) return alert('Cole a mensagem do WhatsApp primeiro.');
+      const pegar = (rotulo) => {
+        const m = txt.match(new RegExp(`\\*?${rotulo}:\\*?\\s*(.+)`, 'i'));
+        return m ? m[1].trim() : '';
+      };
+
+      limparForm();
+      document.getElementById('nome').value = pegar('Nome');
+      document.getElementById('fone').value = pegar('Fone');
+      document.getElementById('comunidade').value = pegar('Comunidade');
+
+      const func = pegar('Funções') || pegar('Função');
+      if (/instrumentista/i.test(func)) {
+        chkInst.checked = true;
+        toggleInstrumento();
+        if (/teclado e viol[ãa]o/i.test(func)) selInst.value = 'Teclado e Violão';
+        else if (/teclado/i.test(func)) selInst.value = 'Teclado';
+        else if (/viol[ãa]o/i.test(func)) selInst.value = 'Violão';
+      }
+      if (/cantor/i.test(func)) document.getElementById('chkCantor').checked = true;
+      if (/salmista/i.test(func)) document.getElementById('chkSalmista').checked = true;
+
+      fecharModalWpp();
+      alert('Dados preenchidos! Confira e clique em Salvar Cadastro.');
+    }
+
+    /* =========================================
+       BLOCO JS 6: RELATÓRIO, WHATSAPP E IMPRESSÃO
+       ========================================= */
+    function abrirRelatorio(id) {
+      fecharMenusLinha();
+      const a = alunos.find(x => x.id === id);
+      if (!a) return;
+      alunoModal = a;
+      document.getElementById('conteudoRelatorio').innerHTML = `
+        <div class="rep-box">
+          <h4>Dados do Aluno</h4>
+          <p><strong>Nome:</strong> ${esc(a.nome)}</p>
+          <p><strong>Fone:</strong> ${esc(a.fone)}</p>
+          <p><strong>Comunidade:</strong> ${esc(a.comunidade)}</p>
+          <p><strong>Função:</strong> ${esc((a.funcoes || []).join(' • '))}</p>
+          <p><strong>Atualizado em:</strong> ${esc(a.data || '-')}</p>
+        </div>
+        <div class="rep-box"><h4>Desempenho</h4><p>${esc(a.desempenho) || 'Sem observações.'}</p></div>
+        <div class="rep-box"><h4>Dificuldades</h4><p>${esc(a.dificuldades) || 'Sem dificuldades registradas.'}</p></div>
+      `;
+      document.getElementById('modalRelatorio').style.display = 'flex';
+    }
+
+    function fecharModal() {
+      document.getElementById('modalRelatorio').style.display = 'none';
+      alunoModal = null;
+    }
+
+    function enviarWhatsApp() {
+      if (!alunoModal) return;
+      const a = alunoModal;
+      const msg = [
+        '*Curso para Músicos e Cantores da Liturgia*',
+        '*Relatório Individual*',
+        '',
+        '*Nome:* ' + a.nome,
+        '*Comunidade:* ' + a.comunidade,
+        '*Função:* ' + (a.funcoes || []).join(', '),
+        '*Desempenho:* ' + (a.desempenho || 'Sem observações.'),
+        '*Dificuldades:* ' + (a.dificuldades || 'Sem dificuldades.')
+      ].join('\n');
+
+      const dominio = 'https://wa' + '.me/';
+      window.location.href = dominio + '?text=' + encodeURIComponent(msg);
+    }
+
+    function imprimirRelatorio() {
+      document.body.classList.add('print-one');
+      window.print();
+    }
+
+    function imprimirLista() {
+      if (!alunos.length) return alert('Nenhum aluno para imprimir.');
+      document.body.classList.remove('print-one');
+      window.print();
+    }
+
+    window.addEventListener('afterprint', () => document.body.classList.remove('print-one'));
+
+    /* =========================================
+       BLOCO JS 7: BACKUP E INICIALIZAÇÃO
+       ========================================= */
+    function exportarBackup() {
+      if (!alunos.length) return alert('Nenhum aluno para exportar.');
+      const blob = new Blob([JSON.stringify(alunos, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'backup-curso-liturgia.json';
+      a.click();
+    }
+
+    function importarBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const dados = JSON.parse(ev.target.result);
+          if (Array.isArray(dados) && confirm(`Importar ${dados.length} aluno(s)?`)) {
+            alunos = dados;
+            salvarStorage();
+            renderizar();
+          }
+        } catch { alert('Arquivo inválido.'); }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    renderizar();
+  </script>
+</body>
+</html>
